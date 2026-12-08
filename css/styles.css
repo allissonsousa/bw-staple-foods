@@ -69,10 +69,13 @@ a { color: inherit; }
 .mobile-only { display: none !important; }
 :focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
 
-/* ---------- Logo ---------- */
-.brand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.logo-mark { width: 120px; height: auto; display: block; }
-.brand-sub { font-size: 10.5px; letter-spacing: .38em; font-weight: 600; padding-left: .38em; }
+/* ---------- Logo (assets/logo-bw.png, 1080×1080) ----------
+   O PNG tem sobras transparentes em volta do desenho (conteúdo de y 86 a 1043).
+   aspect-ratio + object-position recortam essas sobras sem editar o arquivo;
+   a versão compacta corta também o "CESTA BÁSICA" (que começa em y≈970). */
+.brand { display: flex; justify-content: center; }
+.logo-img { display: block; width: 150px; height: auto; aspect-ratio: 1080 / 957; object-fit: cover; object-position: 50% 70%; }
+.logo-compact { aspect-ratio: 1080 / 851; object-position: 50% 37.5%; }
 
 /* =========================================================
    APP SHELL
@@ -84,8 +87,9 @@ a { color: inherit; }
   color: #E9E5E0; display: flex; flex-direction: column;
   padding: 26px 16px 18px; z-index: 60; overflow-y: auto;
 }
-.sidebar .brand { color: #E9E5E0; margin-bottom: 26px; flex-shrink: 0; }
-.sidebar .logo-mark { width: 104px; }
+.sidebar .brand { margin-bottom: 20px; flex-shrink: 0; }
+/* fundo escuro: logo em branco (o taupe original ficaria apagado sobre o marrom) */
+.sidebar .logo-img { width: 116px; filter: brightness(0) invert(1); opacity: .92; }
 
 /* Só a lista de páginas rola; logo e usuário ficam fixos.
    margin/padding à direita põem a barra no respiro lateral sem desalinhar os itens. */
@@ -113,7 +117,7 @@ a { color: inherit; }
 @media (max-height: 720px) {
   .sidebar { padding-top: 18px; }
   .sidebar .brand { margin-bottom: 14px; }
-  .sidebar .logo-mark { width: 84px; }
+  .sidebar .logo-img { width: 96px; }
 }
 .sb-link {
   display: flex; align-items: center; gap: 12px; padding: 10px 14px;
@@ -144,8 +148,8 @@ a { color: inherit; }
 }
 .greet h1 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
 .greet p { font-size: 12.5px; color: var(--muted); text-transform: capitalize; }
-.top-logo { display: none; flex: 1; justify-content: center; color: var(--brand); }
-.top-logo .logo-mark { width: 62px; }
+.top-logo { display: none; flex: 1; justify-content: center; }
+.top-logo .logo-img { width: 60px; }
 .top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
 .pill-caixa {
@@ -694,9 +698,8 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .login-swoosh.s2 { width: 700px; height: 700px; right: -300px; bottom: -420px; background: rgba(115, 106, 94, .10); }
 .login-basket { position: absolute; left: -40px; bottom: -30px; width: 340px; color: rgba(115, 106, 94, .10); pointer-events: none; }
 .login-card { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 26px; padding: 42px 38px 34px; box-shadow: var(--shadow-lg); position: relative; z-index: 1; animation: pop .35s ease; }
-.login-card .brand { color: var(--brand); margin-bottom: 28px; }
-.login-card .logo-mark { width: 150px; }
-.login-card .brand-sub { font-size: 13px; }
+.login-card .brand { margin-bottom: 26px; }
+.login-card .logo-img { width: 190px; }
 .login-card h1 { font-size: 22px; font-weight: 800; text-align: center; letter-spacing: -.02em; }
 .login-card .lead { text-align: center; color: var(--muted); margin: 4px 0 26px; }
 .login-card form { display: flex; flex-direction: column; gap: 14px; }

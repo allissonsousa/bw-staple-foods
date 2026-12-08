@@ -1,21 +1,23 @@
 # Créditos das imagens dos produtos
 
-Fotos obtidas no [Wikimedia Commons](https://commons.wikimedia.org) sob licenças livres.
-Todas foram redimensionadas para uso no protótipo; as indicadas também foram recortadas.
+Fotos do [Unsplash](https://unsplash.com), usadas sob a [Licença Unsplash](https://unsplash.com/license)
+(uso gratuito, inclusive comercial; o crédito não é obrigatório, mas fica registrado aqui).
+Somente fotos gratuitas — nenhuma do Unsplash+.
+Todas foram recortadas no formato 4:3 e redimensionadas para 800×600.
 
-| Arquivo | Imagem original | Autor | Licença | Alterações |
-|---|---|---|---|---|
-| `cesta-p.jpg` | [Tasty Food Abundance in Healthy Europe.png](https://commons.wikimedia.org/wiki/File:Tasty_Food_Abundance_in_Healthy_Europe.png) | epSos.de | CC BY 2.0 | redimensionada |
-| `cesta-m.jpg` | [Government food parcel for coronavirus shielding - geograph.org.uk - 6474443.jpg](https://commons.wikimedia.org/wiki/File:Government_food_parcel_for_coronavirus_shielding_-_geograph.org.uk_-_6474443.jpg) | David Hawgood | CC BY-SA 2.0 | recortada e redimensionada |
-| `cesta-g.jpg` | [Morrisons "meat eaters" basic food parcel to feed two people for one week.jpg](https://commons.wikimedia.org/wiki/File:Morrisons_%22meat_eaters%22_basic_food_parcel_to_feed_two_people_for_one_week.jpg) | Philafrenzy | CC BY-SA 4.0 | recortada e redimensionada |
-| `cesta-premium.jpg` | [Wrapped fruit basket.jpg](https://commons.wikimedia.org/wiki/File:Wrapped_fruit_basket.jpg) | Matthew Hoelscher from Doral, Florida, USA. | CC BY-SA 2.0 | redimensionada |
-| `cesta-hortifruti.jpg` | [Basket with vegetables 2017 G1.jpg](https://commons.wikimedia.org/wiki/File:Basket_with_vegetables_2017_G1.jpg) | George Chernilevsky | Public domain | redimensionada |
-| `kit-limpeza.jpg` | [Cleaning a coffee table at home with cleaning supplies and worn furniture.jpg](https://commons.wikimedia.org/wiki/File:Cleaning_a_coffee_table_at_home_with_cleaning_supplies_and_worn_furniture.jpg) | Shixart1985 | CC BY 2.0 | redimensionada |
-| `kit-cafe-da-manha.jpg` | [Bread, sunshine, and coffee-A good morning - Flickr - LilasJardin.jpg](https://commons.wikimedia.org/wiki/File:Bread,_sunshine,_and_coffee-A_good_morning_-_Flickr_-_LilasJardin.jpg) | LilasJardin | CC BY-SA 2.0 | redimensionada |
-| `arroz.jpg` | [Uncooked ST25 rice on bamboo surface.jpg](https://commons.wikimedia.org/wiki/File:Uncooked_ST25_rice_on_bamboo_surface.jpg) | VinhNguyen.1257 | CC BY-SA 4.0 | redimensionada |
-| `feijao.jpg` | [Pinto beans 2.jpg](https://commons.wikimedia.org/wiki/File:Pinto_beans_2.jpg) | Bean appreciator | CC0 | redimensionada |
-| `oleo.jpg` | [2022 sunflower oil - manufacturing dates 01.jpg](https://commons.wikimedia.org/wiki/File:2022_sunflower_oil_-_manufacturing_dates_01.jpg) | Retired electrician | CC0 | redimensionada |
-| `acucar.jpg` | [Sugar 2xmacro.jpg](https://commons.wikimedia.org/wiki/File:Sugar_2xmacro.jpg) | Lauri Andler (Phantom) | CC BY-SA 3.0 | redimensionada |
-| `cafe.jpg` | [Roasted coffee beans in white bowl.png](https://commons.wikimedia.org/wiki/File:Roasted_coffee_beans_in_white_bowl.png) | Alorin | CC BY 4.0 | redimensionada |
-| `leite.jpg` | [Milk bottle and two doughnuts.jpg](https://commons.wikimedia.org/wiki/File:Milk_bottle_and_two_doughnuts.jpg) | www.Pixel.la Free Stock Photos | CC0 | redimensionada |
-| `macarrao.jpg` | [Spaghetti (247838199).jpeg](https://commons.wikimedia.org/wiki/File:Spaghetti_(247838199).jpeg) | Kevin Doncaster | CC BY 3.0 | redimensionada |
+| Arquivo | Foto original | Fotógrafo(a) |
+|---|---|---|
+| `cesta-p.jpg` | [a couple of baskets with fruits in them](https://unsplash.com/photos/a-couple-of-baskets-with-fruits-in-them-wjoIBMRjQ7s) | [Archer Fu](https://unsplash.com/@yeehawprint) |
+| `cesta-m.jpg` | [A wooden table topped with bags filled with vegetables](https://unsplash.com/photos/a-wooden-table-topped-with-bags-filled-with-vegetables-bswh789RNDw) | [Anna Zagranichna](https://unsplash.com/@zagranyasha) |
+| `cesta-g.jpg` | [Fresh fruits and vegetables arranged on a table](https://unsplash.com/photos/fresh-fruits-and-vegetables-arranged-on-a-table-uws50YpXSYc) | [Ahmet Koç](https://unsplash.com/@ahmetkoc) |
+| `cesta-premium.jpg` | [Wooden crate filled with food, flowers, and drink](https://unsplash.com/photos/wooden-crate-filled-with-food-flowers-and-drink-4HE4wcL_qTE) | [Rafael Pedroso](https://unsplash.com/@zentrj) |
+| `cesta-hortifruti.jpg` | [red and yellow tomatoes in brown woven basket](https://unsplash.com/photos/red-and-yellow-tomatoes-in-brown-woven-basket-26LFdL8exMo) | [Vije Vijendranath](https://unsplash.com/@vijev) |
+| `kit-limpeza.jpg` | [two brown spray bottles on brown table](https://unsplash.com/photos/two-brown-spray-bottles-on-brown-table-uooMllXe6gE) | [Daiga Ellaby](https://unsplash.com/@daiga_ellaby) |
+| `kit-cafe-da-manha.jpg` | [a white plate topped with a piece of bread next to a cup of coffee](https://unsplash.com/photos/a-white-plate-topped-with-a-piece-of-bread-next-to-a-cup-of-coffee-xmCB1b1ATt8) | [Yue Iris](https://unsplash.com/@irisyue) |
+| `arroz.jpg` | [a bowl of rice on a white background](https://unsplash.com/photos/a-bowl-of-rice-on-a-white-background-3zplOwmV6v0) | [Mehmet Keskin](https://unsplash.com/@keskinlerinmehmet) |
+| `feijao.jpg` | [A pile of dried pinto beans with mottled red and cream patterns](https://unsplash.com/photos/dried-pinto-beans-with-red-patterns-fTjvX9xcrXI) | [Mustafa akın](https://unsplash.com/@msaimakin) |
+| `oleo.jpg` | [A group of bottles filled with yellow liquid](https://unsplash.com/photos/a-group-of-bottles-filled-with-yellow-liquid-BScSk37FviU) | [Stephanie Sarlos](https://unsplash.com/@studiostephaniesarlos) |
+| `acucar.jpg` | [a wooden bowl filled with sugar on top of a wooden table](https://unsplash.com/photos/a-wooden-bowl-filled-with-sugar-on-top-of-a-wooden-table-u_Mwofs_zu0) | [Faran Raufi](https://unsplash.com/@faran_raufi) |
+| `cafe.jpg` | [Coffee beans, ground coffee, and a cup of black coffee on a white surface](https://unsplash.com/photos/coffee-beans-and-ground-coffee-breakfast-LMzwJDu6hTE) | [Christina Rumpf](https://unsplash.com/@rumpf) |
+| `leite.jpg` | [a bottle of milk and some cookies on a table](https://unsplash.com/photos/a-bottle-of-milk-and-some-cookies-on-a-table-eU2s_fonJkg) | [Ahmadreza Rezaie](https://unsplash.com/@ahmdrzarzai) |
+| `macarrao.jpg` | [brown wooden brush on white textile](https://unsplash.com/photos/brown-wooden-brush-on-white-textile-YOcMxMM3iBw) | [Ilona Frey](https://unsplash.com/@couleuroriginal) |

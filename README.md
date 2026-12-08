@@ -13,6 +13,7 @@ js/ui.js        → ícones SVG, logo, formatação (R$, datas, máscaras), toas
 js/data.js      → dados mockados (clientes, produtos, vendas, pedidos, cobranças, estoque…)
 js/app.js       → telas e ações
 js/login.js     → lógica do login
+assets/logo-bw.png → logo da empresa (login, menu lateral e topo do celular)
 assets/produtos → fotos dos produtos mockados (créditos e licenças em CREDITOS.md)
 ```
 

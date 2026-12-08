@@ -77,7 +77,7 @@ function stats() {
    ========================================================= */
 function renderShell() {
   $('#sbBrand').innerHTML = brandHTML();
-  $('#topLogo').innerHTML = logoSVG();
+  $('#topLogo').innerHTML = logoHTML('compact');
   $('#sbUser').innerHTML = `
     <span class="avatar">${initials(DB.user.nome)}</span>
     <div><strong>${esc(DB.user.nome)}</strong><span>${DB.user.cargo}</span></div>

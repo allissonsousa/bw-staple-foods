@@ -78,32 +78,15 @@ function icon(name, cls = '') {
   return `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
 
-/* Marca "BW" com duas cestas e um aperto de mãos (desenhada em SVG) */
-function logoSVG() {
-  return `<svg class="logo-mark" viewBox="0 0 140 92" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="BW Cesta Básica">
-    <text x="71" y="43" text-anchor="middle" font-family="Inter, 'Arial Black', sans-serif" font-size="48" font-weight="900" font-style="italic" letter-spacing="-4" fill="currentColor" stroke="none">BW</text>
-    <g stroke-width="3">
-      <path d="M21 61c3-11 19-11 22 0"/>
-      <path d="M14 61h36l-4.5 22h-27z"/>
-      <path d="M97 61c3-11 19-11 22 0"/>
-      <path d="M90 61h36l-4.5 22h-27z"/>
-    </g>
-    <g stroke-width="2">
-      <path d="M24 61v22M32 61v22M40 61v22M16 68h32M17.5 75.5h29"/>
-      <path d="M100 61v22M108 61v22M116 61v22M92 68h32M93.5 75.5h29"/>
-    </g>
-    <g stroke-width="2.8">
-      <path d="M50 66l8-5 6 2.5"/>
-      <path d="M90 66l-8-5-8 3-6 5"/>
-      <path d="M58 64l6 6c1.5 1.5 3.5 1 4-.5"/>
-      <path d="M62 66l5 5c1.5 1.5 3.5 1 4-.5"/>
-      <path d="M66 67l4 4c1.5 1.5 3.5.5 3.5-1"/>
-    </g>
-  </svg>`;
+/* Logo oficial da empresa. variant 'compact' mostra só "BW" + cestas (sem "CESTA BÁSICA"),
+   para espaços pequenos como o topo do celular. */
+const LOGO_SRC = 'assets/logo-bw.png';
+function logoHTML(variant = '') {
+  return `<img class="logo-img${variant ? ' logo-' + variant : ''}" src="${LOGO_SRC}" alt="BW Cesta Básica">`;
 }
 
 function brandHTML() {
-  return `<div class="brand">${logoSVG()}<span class="brand-sub">CESTA BÁSICA</span></div>`;
+  return `<div class="brand">${logoHTML()}</div>`;
 }
 
 /* ---------- Formatação ---------- */
