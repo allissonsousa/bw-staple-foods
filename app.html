@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2E2A26">
+  <title>BW Cesta Básica</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Menu lateral -->
+    <aside class="sidebar" aria-label="Menu principal">
+      <div id="sbBrand"></div>
+      <nav class="sb-nav" id="sbNav"></nav>
+      <div class="sb-foot"><div class="sb-user" id="sbUser"></div></div>
+    </aside>
+    <div class="sb-overlay" data-action="closeSidebar"></div>
+
+    <div class="main">
+      <!-- Barra superior -->
+      <header class="topbar">
+        <button class="icon-btn mobile-only" data-action="openSidebar" aria-label="Abrir menu"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div class="greet"><h1 id="greetName">Olá!</h1><p id="greetDate"></p></div>
+        <a class="top-logo" id="topLogo" href="#/inicio" aria-label="Início"></a>
+        <div class="top-actions">
+          <button class="pill-caixa" id="caixaPill" data-action="goto" data-to="caixa"></button>
+
+          <div class="dropdown">
+            <button class="icon-btn" data-action="toggleDD" aria-label="Notificações">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+              <span class="count" id="bellCount"></span>
+            </button>
+            <div class="dd-panel">
+              <div class="dd-head"><strong>Notificações</strong><button class="link" data-action="readAll">Marcar como lidas</button></div>
+              <div id="notifList"></div>
+            </div>
+          </div>
+
+          <div class="dropdown desktop-only">
+            <button class="avatar avatar-btn" id="avatarBtn" data-action="toggleDD" aria-label="Menu do usuário"></button>
+            <div class="dd-panel dd-menu">
+              <div class="dd-profile" id="ddProfile"></div>
+              <a class="dd-item" href="#/configuracoes"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> Meu perfil</a>
+              <a class="dd-item" href="#/configuracoes"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg> Configurações</a>
+              <a class="dd-item" href="index.html"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg> Sair</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Conteúdo da tela atual -->
+      <main class="view" id="view" tabindex="-1"></main>
+    </div>
+
+    <!-- Navegação inferior (mobile) -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Navegação rápida"></nav>
+  </div>
+
+  <script src="js/ui.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
