@@ -1,111 +1,113 @@
 /* =========================================================
    Dados mockados — tudo fica em memória (recarregar = resetar)
+   Modelo: cliente (cadastro único) → ficha (= uma venda de cesta) → parcelas → pagamentos
    ========================================================= */
 
+/* Conta que entrou pelo login (login.js grava em sessionStorage) */
+const SESSION_USER = (() => { try { return JSON.parse(sessionStorage.getItem('bw_user')); } catch { return null; } })();
+
 const DB = {
-  user: { nome: sessionStorage.getItem('bw_user') || 'Andre', cargo: 'Administrador', email: 'andre@bwcestabasica.com.br' },
+  user: SESSION_USER?.nome ? SESSION_USER : { nome: 'Bruno', cargo: 'Administrador', email: 'bruno@bwcestabasica.com.br' },
 
   empresa: {
     nome: 'BW Cesta Básica', cnpj: '12.345.678/0001-90', telefone: '(35) 3421-0000',
     whatsapp: '(35) 99999-0000', endereco: 'Rua das Flores, 210 — Centro, Pouso Alegre/MG',
-    taxaEntrega: 8, prazoFiado: 30,
+    valorCesta: 760, parcelas: 2, prazos: [30, 60, 90], // prazos: dias até o vencimento de cada parcela
+    // cidades: não há lista fixa; valem as cidades digitadas no cadastro de cada cliente
   },
 
-  /* Faturamento acumulado do mês antes de hoje e série dos últimos 6 dias */
-  mesBase: 27412.30,
-  serie6: [1082.40, 1215.90, 1302.50, 1189.00, 1290.70, 1365.20],
-
-  produtos: [
-    { id: 'p1', nome: 'Cesta Básica P', cat: 'Cestas', preco: 89.90, custo: 68.40, emoji: '🧺', img: 'assets/produtos/cesta-p.jpg', desc: '12 itens · 1 a 2 pessoas', ativo: true, vendidos: 312,
-      itens: ['Arroz 5kg', 'Feijão 1kg', 'Óleo 900ml', 'Açúcar 2kg', 'Café 250g', 'Macarrão 500g', 'Sal 1kg', 'Farinha de trigo 1kg', 'Sardinha', 'Molho de tomate', 'Biscoito', 'Leite em pó 200g'] },
-    { id: 'p2', nome: 'Cesta Básica M', cat: 'Cestas', preco: 129.90, custo: 97.10, emoji: '🧺', img: 'assets/produtos/cesta-m.jpg', desc: '18 itens · 3 a 4 pessoas', ativo: true, vendidos: 486,
-      itens: ['Arroz 5kg', 'Feijão 2kg', 'Óleo 900ml (2x)', 'Açúcar 5kg', 'Café 500g', 'Macarrão 500g (2x)', 'Sal 1kg', 'Farinha de trigo 1kg', 'Fubá 1kg', 'Sardinha (2x)', 'Molho de tomate (2x)', 'Biscoito (2x)', 'Leite em pó 400g', 'Achocolatado', 'Tempero', 'Vinagre'] },
-    { id: 'p3', nome: 'Cesta Básica G', cat: 'Cestas', preco: 179.90, custo: 134.50, emoji: '🧺', img: 'assets/produtos/cesta-g.jpg', desc: '25 itens · 5+ pessoas', ativo: true, vendidos: 268,
-      itens: ['Arroz 5kg (2x)', 'Feijão 2kg', 'Óleo 900ml (3x)', 'Açúcar 5kg', 'Café 500g (2x)', 'Macarrão (3x)', 'Sal', 'Farinha', 'Fubá', 'Sardinha (3x)', 'Molho (3x)', 'Biscoito (3x)', 'Leite em pó 800g', 'Achocolatado', 'Extrato de tomate', 'Tempero', 'Vinagre', 'Goiabada'] },
-    { id: 'p4', nome: 'Cesta Premium', cat: 'Cestas', preco: 249.90, custo: 181.00, emoji: '🎁', img: 'assets/produtos/cesta-premium.jpg', desc: '30 itens selecionados', ativo: true, vendidos: 94,
-      itens: ['Arroz agulhinha 5kg', 'Feijão preto e carioca', 'Azeite', 'Café gourmet', 'Leite condensado', 'Creme de leite', 'Panetone', 'Chocolate', 'Atum', 'Massas especiais'] },
-    { id: 'p5', nome: 'Cesta Hortifruti', cat: 'Kits', preco: 69.90, custo: 47.80, emoji: '🥬', img: 'assets/produtos/cesta-hortifruti.jpg', desc: 'Frutas, verduras e legumes', ativo: true, vendidos: 158, itens: ['Banana', 'Maçã', 'Laranja', 'Batata', 'Cebola', 'Tomate', 'Cenoura', 'Alface'] },
-    { id: 'p6', nome: 'Kit Limpeza', cat: 'Kits', preco: 59.90, custo: 41.20, emoji: '🧼', img: 'assets/produtos/kit-limpeza.jpg', desc: '10 itens de limpeza', ativo: true, vendidos: 121, itens: ['Sabão em pó', 'Detergente (3x)', 'Água sanitária', 'Desinfetante', 'Esponja', 'Papel higiênico 12un', 'Sabonete (3x)'] },
-    { id: 'p7', nome: 'Kit Café da Manhã', cat: 'Kits', preco: 49.90, custo: 33.40, emoji: '☕', img: 'assets/produtos/kit-cafe-da-manha.jpg', desc: 'Café, leite, pão e mais', ativo: true, vendidos: 87, itens: ['Café 500g', 'Leite 1L (2x)', 'Achocolatado', 'Biscoito', 'Margarina', 'Pão de forma'] },
-    { id: 'p8', nome: 'Arroz Tipo 1 5kg', cat: 'Avulsos', preco: 27.90, custo: 21.50, emoji: '🍚', img: 'assets/produtos/arroz.jpg', desc: 'Pacote 5kg', ativo: true, vendidos: 204 },
-    { id: 'p9', nome: 'Feijão Carioca 1kg', cat: 'Avulsos', preco: 8.90, custo: 6.40, emoji: '🫘', img: 'assets/produtos/feijao.jpg', desc: 'Pacote 1kg', ativo: true, vendidos: 233 },
-    { id: 'p10', nome: 'Óleo de Soja 900ml', cat: 'Avulsos', preco: 7.50, custo: 5.60, emoji: '🌻', img: 'assets/produtos/oleo.jpg', desc: 'Garrafa 900ml', ativo: true, vendidos: 198 },
-    { id: 'p11', nome: 'Açúcar Cristal 5kg', cat: 'Avulsos', preco: 22.90, custo: 17.00, emoji: '🍬', img: 'assets/produtos/acucar.jpg', desc: 'Pacote 5kg', ativo: true, vendidos: 96 },
-    { id: 'p12', nome: 'Café Torrado 500g', cat: 'Avulsos', preco: 18.90, custo: 13.90, emoji: '☕', img: 'assets/produtos/cafe.jpg', desc: 'Pacote a vácuo', ativo: true, vendidos: 143 },
-    { id: 'p13', nome: 'Leite Integral 1L', cat: 'Avulsos', preco: 5.49, custo: 4.10, emoji: '🥛', img: 'assets/produtos/leite.jpg', desc: 'Caixa 1L', ativo: true, vendidos: 310 },
-    { id: 'p14', nome: 'Macarrão Espaguete', cat: 'Avulsos', preco: 4.99, custo: 3.30, emoji: '🍝', img: 'assets/produtos/macarrao.jpg', desc: 'Pacote 500g', ativo: false, vendidos: 64 },
+  /* Bruno e Stefany entram no sistema; vendedores (lojistas) são só cadastro */
+  equipe: [
+    { id: 1, nome: 'Bruno', cargo: 'Administrador', email: 'bruno@bwcestabasica.com.br', tel: '(35) 99999-0001', acesso: true },
+    { id: 2, nome: 'Stefany', cargo: 'Administradora', email: 'stefany@bwcestabasica.com.br', tel: '(35) 99999-0002', acesso: true },
+    { id: 3, nome: 'Diego Almeida', cargo: 'Vendedor', email: '', tel: '(35) 99811-2030' },
+    { id: 4, nome: 'Larissa Prado', cargo: 'Vendedor', email: '', tel: '(35) 99722-4150' },
+    { id: 5, nome: 'Wesley Vieira', cargo: 'Vendedor', email: '', tel: '(35) 98833-6070' },
+    { id: 6, nome: 'Rita Fonseca', cargo: 'Vendedor', email: '', tel: '(35) 98944-8190' },
   ],
 
   clientes: [
-    { id: 1, nome: 'Maria Silva', tel: '(35) 99999-9999', cpf: '123.456.789-00', bairro: 'Centro', end: 'Rua São Paulo, 145', compras: 12, total: 1462.80, status: 'Ativo', desde: '2024-03-12', plano: 'Mensal', obs: 'Prefere entrega pela manhã.' },
-    { id: 2, nome: 'João Oliveira', tel: '(35) 98888-8888', cpf: '234.567.890-11', bairro: 'Jardim América', end: 'Av. Brasil, 980', compras: 8, total: 910.20, status: 'Ativo', desde: '2024-07-02', plano: 'Avulso', obs: '' },
-    { id: 3, nome: 'Ana Souza', tel: '(35) 97777-7777', cpf: '345.678.901-22', bairro: 'São Geraldo', end: 'Rua Ipê, 32', compras: 15, total: 1990.50, status: 'Ativo', desde: '2023-11-20', plano: 'Mensal', obs: 'Cesta M todo dia 05.' },
-    { id: 4, nome: 'Carlos Pereira', tel: '(35) 96666-6666', cpf: '456.789.012-33', bairro: 'Vila Nova', end: 'Rua Goiás, 77', compras: 6, total: 620.00, status: 'Ativo', desde: '2025-01-15', plano: 'Avulso', obs: '' },
-    { id: 5, nome: 'Fernanda Lima', tel: '(35) 99812-3344', cpf: '567.890.123-44', bairro: 'Santa Luzia', end: 'Rua das Acácias, 12', compras: 9, total: 1104.10, status: 'Ativo', desde: '2024-05-08', plano: 'Mensal', obs: 'Portão azul, tocar interfone 2.' },
-    { id: 6, nome: 'Paulo Henrique', tel: '(35) 99745-1020', cpf: '678.901.234-55', bairro: 'Primavera', end: 'Rua Sabiá, 401', compras: 4, total: 459.60, status: 'Ativo', desde: '2025-06-30', plano: 'Avulso', obs: '' },
-    { id: 7, nome: 'Ricardo Alves', tel: '(35) 98420-5566', cpf: '789.012.345-66', bairro: 'Bela Vista', end: 'Av. Perimetral, 1500', compras: 11, total: 1380.90, status: 'Ativo', desde: '2024-02-19', plano: 'Mensal', obs: '' },
-    { id: 8, nome: 'Juliana Costa', tel: '(35) 99133-7788', cpf: '890.123.456-77', bairro: 'Centro', end: 'Rua Comendador José Garcia, 55', compras: 7, total: 812.30, status: 'Ativo', desde: '2024-09-10', plano: 'Avulso', obs: '' },
-    { id: 9, nome: 'Gabriella Rocha', tel: '(35) 98701-4455', cpf: '901.234.567-88', bairro: 'Jardim América', end: 'Rua Tiradentes, 230', compras: 5, total: 589.50, status: 'Ativo', desde: '2025-03-04', plano: 'Avulso', obs: '' },
-    { id: 10, nome: 'Carlos Santos', tel: '(35) 99654-2211', cpf: '012.345.678-99', bairro: 'São Geraldo', end: 'Rua Itália, 18', compras: 3, total: 299.70, status: 'Inativo', desde: '2025-08-22', plano: 'Avulso', obs: 'Mudou de cidade?' },
-    { id: 11, nome: 'Carlos Souza', tel: '(35) 98321-9900', cpf: '111.222.333-44', bairro: 'Vila Nova', end: 'Rua Pará, 640', compras: 10, total: 1199.00, status: 'Ativo', desde: '2024-04-11', plano: 'Mensal', obs: '' },
-    { id: 12, nome: 'Fernanda Lima Rocha', tel: '(35) 99288-1122', cpf: '222.333.444-55', bairro: 'Primavera', end: 'Rua Beija-flor, 99', compras: 2, total: 219.80, status: 'Ativo', desde: '2025-10-01', plano: 'Avulso', obs: '' },
-    { id: 13, nome: 'Beatriz Mendes', tel: '(35) 99877-6655', cpf: '333.444.555-66', bairro: 'Santa Luzia', end: 'Rua Jasmim, 7', compras: 14, total: 1802.60, status: 'Ativo', desde: '2023-09-14', plano: 'Mensal', obs: 'Cliente desde a inauguração.' },
-    { id: 14, nome: 'Rafael Martins', tel: '(35) 98112-3030', cpf: '444.555.666-77', bairro: 'Bela Vista', end: 'Rua Ouro Fino, 310', compras: 1, total: 129.90, status: 'Ativo', desde: '2026-11-28', plano: 'Avulso', obs: '' },
-    { id: 15, nome: 'Luciana Ferreira', tel: '(35) 99540-8080', cpf: '555.666.777-88', bairro: 'Centro', end: 'Praça Senador José Bento, 20', compras: 8, total: 940.40, status: 'Ativo', desde: '2024-12-02', plano: 'Avulso', obs: '' },
-    { id: 16, nome: 'Marcos Ribeiro', tel: '(35) 98765-4321', cpf: '666.777.888-99', bairro: 'Jardim América', end: 'Rua Minas Gerais, 1201', compras: 0, total: 0, status: 'Inativo', desde: '2025-02-17', plano: 'Avulso', obs: '' },
-    { id: 17, nome: 'Patrícia Gomes', tel: '(35) 99321-6547', cpf: '777.888.999-00', bairro: 'São Geraldo', end: 'Rua Holanda, 45', compras: 6, total: 734.40, status: 'Ativo', desde: '2025-04-25', plano: 'Mensal', obs: '' },
-    { id: 18, nome: 'Eduardo Barbosa', tel: '(35) 98543-2109', cpf: '888.999.000-11', bairro: 'Vila Nova', end: 'Rua Bahia, 12', compras: 4, total: 388.60, status: 'Ativo', desde: '2025-07-19', plano: 'Avulso', obs: '' },
-    { id: 19, nome: 'Camila Araújo', tel: '(35) 99012-3456', cpf: '999.000.111-22', bairro: 'Primavera', end: 'Rua Andorinha, 56', compras: 9, total: 1015.30, status: 'Ativo', desde: '2024-08-13', plano: 'Mensal', obs: '' },
-    { id: 20, nome: 'Igreja Batista Central', tel: '(35) 3422-1100', cpf: '98.765.432/0001-10', bairro: 'Centro', end: 'Av. Dr. Lisboa, 300', compras: 18, total: 8340.00, status: 'Ativo', desde: '2023-06-01', plano: 'Mensal', obs: 'Compra para ação social. Emitir recibo com CNPJ.' },
-    { id: 21, nome: 'Associação Bairro Novo', tel: '(35) 3423-5500', cpf: '45.678.901/0001-23', bairro: 'Bela Vista', end: 'Rua Comunitária, 1', compras: 9, total: 5120.40, status: 'Ativo', desde: '2024-01-22', plano: 'Mensal', obs: 'Pedido mensal de 10 cestas M.' },
-    { id: 22, nome: 'Antônio Nunes', tel: '(35) 99666-1234', cpf: '121.343.565-78', bairro: 'Santa Luzia', end: 'Rua Lírio, 210', compras: 3, total: 299.40, status: 'Ativo', desde: '2025-09-09', plano: 'Avulso', obs: '' },
+    { id: 1, nome: 'Maria Silva', tel: '(35) 99999-9999', cpf: '123.456.789-00', cidade: 'Pouso Alegre', bairro: 'Centro', end: 'Rua São Paulo, 145', vendedorId: 3, desde: -400, status: 'Ativo', obs: 'Prefere que passem pela manhã.' },
+    { id: 2, nome: 'João Oliveira', tel: '(35) 98888-8888', cpf: '234.567.890-11', cidade: 'Pouso Alegre', bairro: 'Jardim América', end: 'Av. Brasil, 980', vendedorId: 3, desde: -300, status: 'Ativo', obs: '' },
+    { id: 3, nome: 'Ana Souza', tel: '(35) 97777-7777', cpf: '345.678.901-22', cidade: 'Pouso Alegre', bairro: 'São Geraldo', end: 'Rua Ipê, 32', vendedorId: 4, desde: -380, status: 'Ativo', obs: '' },
+    { id: 4, nome: 'Carlos Pereira', tel: '(35) 96666-6666', cpf: '456.789.012-33', cidade: 'Borda da Mata', bairro: 'Vila Nova', end: 'Rua Goiás, 77', vendedorId: 5, desde: -200, status: 'Ativo', obs: '' },
+    { id: 5, nome: 'Fernanda Lima', tel: '(35) 99812-3344', cpf: '567.890.123-44', cidade: 'Pouso Alegre', bairro: 'Santa Luzia', end: 'Rua das Acácias, 12', vendedorId: 4, desde: -260, status: 'Ativo', obs: 'Portão azul, tocar interfone 2.' },
+    { id: 6, nome: 'Paulo Henrique', tel: '(35) 99745-1020', cpf: '678.901.234-55', cidade: 'Congonhal', bairro: 'Vila Esperança', end: 'Rua Sabiá, 401', vendedorId: 5, desde: -160, status: 'Ativo', obs: '' },
+    { id: 7, nome: 'Ricardo Alves', tel: '(35) 98420-5566', cpf: '789.012.345-66', cidade: 'Santa Rita do Sapucaí', bairro: 'Bela Vista', end: 'Av. Perimetral, 1500', vendedorId: 6, desde: -320, status: 'Ativo', obs: '' },
+    { id: 8, nome: 'Juliana Costa', tel: '(35) 99133-7788', cpf: '890.123.456-77', cidade: 'Pouso Alegre', bairro: 'Centro', end: 'Rua Comendador José Garcia, 55', vendedorId: 3, desde: -240, status: 'Ativo', obs: '' },
+    { id: 9, nome: 'Gabriella Rocha', tel: '(35) 98701-4455', cpf: '901.234.567-88', cidade: 'Estiva', bairro: 'Centro', end: 'Rua Tiradentes, 230', vendedorId: 6, desde: -180, status: 'Ativo', obs: '' },
+    { id: 10, nome: 'Carlos Santos', tel: '(35) 99654-2211', cpf: '012.345.678-99', cidade: 'Borda da Mata', bairro: 'Rosário', end: 'Rua Itália, 18', vendedorId: 5, desde: -150, status: 'Inativo', obs: 'Mudou de cidade?' },
+    { id: 11, nome: 'Carlos Souza', tel: '(35) 98321-9900', cpf: '111.222.333-44', cidade: 'Borda da Mata', bairro: 'Vila Nova', end: 'Rua Pará, 640', vendedorId: 5, desde: -280, status: 'Ativo', obs: '' },
+    { id: 12, nome: 'Fernanda Lima Rocha', tel: '(35) 99288-1122', cpf: '222.333.444-55', cidade: 'Congonhal', bairro: 'Centro', end: 'Rua Beija-flor, 99', vendedorId: 5, desde: -90, status: 'Ativo', obs: '' },
+    { id: 13, nome: 'Beatriz Mendes', tel: '(35) 99877-6655', cpf: '333.444.555-66', cidade: 'Santa Rita do Sapucaí', bairro: 'Centro', end: 'Rua Jasmim, 7', vendedorId: 6, desde: -450, status: 'Ativo', obs: 'Cliente desde a inauguração.' },
+    { id: 14, nome: 'Rafael Martins', tel: '(35) 98112-3030', cpf: '444.555.666-77', cidade: 'Pouso Alegre', bairro: 'Bela Vista', end: 'Rua Ouro Fino, 310', vendedorId: 4, desde: -40, status: 'Ativo', obs: '' },
+    { id: 15, nome: 'Luciana Ferreira', tel: '(35) 99540-8080', cpf: '555.666.777-88', cidade: 'Pouso Alegre', bairro: 'Centro', end: 'Praça Senador José Bento, 20', vendedorId: 3, desde: -330, status: 'Ativo', obs: '' },
+    { id: 16, nome: 'Marcos Ribeiro', tel: '(35) 98765-4321', cpf: '666.777.888-99', cidade: 'Estiva', bairro: 'Pinhal', end: 'Rua Minas Gerais, 1201', vendedorId: 6, desde: -210, status: 'Inativo', obs: '' },
+    { id: 17, nome: 'Patrícia Gomes', tel: '(35) 99321-6547', cpf: '777.888.999-00', cidade: 'Santa Rita do Sapucaí', bairro: 'Fernandes', end: 'Rua Holanda, 45', vendedorId: 6, desde: -230, status: 'Ativo', obs: '' },
+    { id: 18, nome: 'Eduardo Barbosa', tel: '(35) 98543-2109', cpf: '888.999.000-11', cidade: 'Borda da Mata', bairro: 'Centro', end: 'Rua Bahia, 12', vendedorId: 5, desde: -140, status: 'Ativo', obs: '' },
+    { id: 19, nome: 'Camila Araújo', tel: '(35) 99012-3456', cpf: '999.000.111-22', cidade: 'Congonhal', bairro: 'Primavera', end: 'Rua Andorinha, 56', vendedorId: 5, desde: -190, status: 'Ativo', obs: '' },
+    { id: 20, nome: 'Rosa Aparecida Lopes', tel: '(35) 99410-2233', cpf: '101.202.303-44', cidade: 'Estiva', bairro: 'Centro', end: 'Av. Dr. Lisboa, 300', vendedorId: 6, desde: -270, status: 'Ativo', obs: 'Deixar recado com a vizinha se não estiver.' },
+    { id: 21, nome: 'Sebastião Moreira', tel: '(35) 98620-4455', cpf: '202.303.404-55', cidade: 'Santa Rita do Sapucaí', bairro: 'Vila Operária', end: 'Rua Comunitária, 1', vendedorId: 6, desde: -120, status: 'Ativo', obs: '' },
+    { id: 22, nome: 'Antônio Nunes', tel: '(35) 99666-1234', cpf: '121.343.565-78', cidade: 'Pouso Alegre', bairro: 'Santa Luzia', end: 'Rua Lírio, 210', vendedorId: 4, desde: -100, status: 'Ativo', obs: '' },
+    { id: 23, nome: 'Helena Batista', tel: '(35) 99155-7788', cpf: '303.404.505-66', cidade: 'Borda da Mata', bairro: 'Rosário', end: 'Rua das Palmeiras, 88', vendedorId: 5, desde: -70, status: 'Ativo', obs: '' },
+    { id: 24, nome: 'Jorge Teixeira', tel: '(35) 98277-9911', cpf: '404.505.606-77', cidade: 'Pouso Alegre', bairro: 'Primavera', end: 'Rua Sabiá, 77', vendedorId: 3, desde: -95, status: 'Ativo', obs: '' },
+    { id: 25, nome: 'Denise Carvalho', tel: '(35) 99307-1188', cpf: '505.606.707-88', cidade: 'Cachoeira de Minas', bairro: 'Centro', end: 'Rua Coronel Pinto, 41', vendedorId: 6, desde: -130, status: 'Ativo', obs: '' },
+    { id: 26, nome: 'Geraldo Pires', tel: '(35) 98455-3020', cpf: '606.707.808-99', cidade: 'Cachoeira de Minas', bairro: 'São José', end: 'Rua Padre Tiago, 210', vendedorId: 6, desde: -105, status: 'Ativo', obs: '' },
+    { id: 27, nome: 'Lúcia Fernandes', tel: '(35) 99780-6612', cpf: '707.808.909-00', cidade: 'Careaçu', bairro: 'Centro', end: 'Rua Sete de Setembro, 85', vendedorId: 4, desde: -112, status: 'Ativo', obs: 'Trabalha à tarde; passar de manhã.' },
   ],
 
-  /* Vendas de hoje (mais recente primeiro). total é calculado no init. */
-  vendas: [
-    { id: 10261, cliente: 'Maria Silva', itens: [{ p: 'p2', q: 1 }], pag: 'PIX', hora: '10:24', resp: 'Andre' },
-    { id: 10260, cliente: 'João Oliveira', itens: [{ p: 'p1', q: 1 }, { p: 'p13', q: 2 }], pag: 'Cartão', hora: '10:22', resp: 'Juliana' },
-    { id: 10259, cliente: 'Ana Souza', itens: [{ p: 'p8', q: 1 }, { p: 'p9', q: 2 }], pag: 'Dinheiro', hora: '10:20', resp: 'Andre' },
-    { id: 10258, cliente: 'Associação Bairro Novo', itens: [{ p: 'p2', q: 3 }], pag: 'PIX', hora: '10:02', resp: 'Andre' },
-    { id: 10257, cliente: 'Carlos Pereira', itens: [{ p: 'p5', q: 1 }], pag: 'Fiado', hora: '09:51', resp: 'Juliana' },
-    { id: 10256, cliente: 'Consumidor final', itens: [{ p: 'p12', q: 1 }, { p: 'p10', q: 2 }], pag: 'Dinheiro', hora: '09:40', resp: 'Juliana' },
-    { id: 10255, cliente: 'Fernanda Lima', itens: [{ p: 'p3', q: 1 }], pag: 'Cartão', hora: '09:33', resp: 'Andre' },
-    { id: 10254, cliente: 'Ricardo Alves', itens: [{ p: 'p6', q: 1 }, { p: 'p7', q: 1 }], pag: 'PIX', hora: '09:12', resp: 'Juliana' },
-    { id: 10253, cliente: 'Consumidor final', itens: [{ p: 'p1', q: 1 }], pag: 'Dinheiro', hora: '08:47', resp: 'Andre' },
-    { id: 10252, cliente: 'Beatriz Mendes', itens: [{ p: 'p4', q: 1 }], pag: 'PIX', hora: '08:31', resp: 'Andre' },
-    { id: 10251, cliente: 'Camila Araújo', itens: [{ p: 'p13', q: 6 }, { p: 'p11', q: 1 }], pag: 'Cartão', hora: '08:14', resp: 'Juliana' },
-  ],
-
-  pedidos: [
-    { id: 2463, cliente: 'Juliana Costa', itens: '1x Cesta Básica M', status: 'novo', tipo: 'Entrega', hora: '10:18', min: 6, bairro: 'Centro', obs: '' },
-    { id: 2462, cliente: 'Maria Silva', itens: '1x Cesta Básica M', status: 'novo', tipo: 'Entrega', hora: '10:24', min: 2, bairro: 'Centro', obs: 'Entregar antes das 12h' },
-    { id: 2461, cliente: 'João Oliveira', itens: '1x Cesta Básica P · 2x Leite', status: 'novo', tipo: 'Retirada', hora: '10:22', min: 4, bairro: 'Jardim América', obs: '' },
-    { id: 2460, cliente: 'Associação Bairro Novo', itens: '3x Cesta Básica M', status: 'montagem', tipo: 'Entrega', hora: '10:02', min: 24, bairro: 'Bela Vista', obs: 'Ação social de sábado' },
-    { id: 2459, cliente: 'Carlos Pereira', itens: '1x Cesta Hortifruti', status: 'montagem', tipo: 'Entrega', hora: '09:51', min: 35, bairro: 'Vila Nova', obs: '' },
-    { id: 2458, cliente: 'Fernanda Lima', itens: '1x Cesta Básica G', status: 'pronto', tipo: 'Entrega', hora: '09:33', min: 53, bairro: 'Santa Luzia', obs: 'Portão azul' },
-    { id: 2457, cliente: 'Ricardo Alves', itens: '1x Kit Limpeza · 1x Kit Café', status: 'pronto', tipo: 'Retirada', hora: '09:12', min: 74, bairro: 'Bela Vista', obs: '' },
-    { id: 2456, cliente: 'Beatriz Mendes', itens: '1x Cesta Premium', status: 'finalizado', tipo: 'Entrega', hora: '08:31', min: 0, bairro: 'Santa Luzia', obs: '' },
-    { id: 2455, cliente: 'Camila Araújo', itens: '6x Leite · 1x Açúcar 5kg', status: 'finalizado', tipo: 'Retirada', hora: '08:14', min: 0, bairro: 'Primavera', obs: '' },
-    { id: 2454, cliente: 'Paulo Henrique', itens: '2x Cesta Básica P', status: 'finalizado', tipo: 'Entrega', hora: '08:05', min: 0, bairro: 'Primavera', obs: '' },
-  ],
-
-  /* Cobranças / fiado. venc é offset em dias a partir de hoje (convertido no init) */
-  cobrancas: [
-    { id: 501, cliente: 'Carlos Pereira', desc: 'Venda #10257 — Cesta Hortifruti', valor: 69.90, emissao: 0, venc: 30, status: 'aberto' },
-    { id: 502, cliente: 'Paulo Henrique', desc: 'Venda #10198 — 2x Cesta P', valor: 179.80, emissao: -35, venc: -5, status: 'aberto' },
-    { id: 503, cliente: 'Eduardo Barbosa', desc: 'Venda #10170 — Cesta M', valor: 129.90, emissao: -40, venc: -10, status: 'aberto' },
-    { id: 504, cliente: 'Antônio Nunes', desc: 'Venda #10211 — Cesta P', valor: 89.90, emissao: -20, venc: 10, status: 'aberto' },
-    { id: 505, cliente: 'Gabriella Rocha', desc: 'Venda #10232 — Kit Limpeza', valor: 59.90, emissao: -12, venc: 18, status: 'aberto' },
-    { id: 506, cliente: 'Associação Bairro Novo', desc: 'Pedido mensal — 10x Cesta M (parcela 2/2)', valor: 649.50, emissao: -30, venc: -1, status: 'aberto' },
-    { id: 507, cliente: 'Luciana Ferreira', desc: 'Venda #10187 — Cesta G', valor: 179.90, emissao: -33, venc: -3, status: 'pago', pagoEm: -1 },
-    { id: 508, cliente: 'Juliana Costa', desc: 'Venda #10150 — Cesta M', valor: 129.90, emissao: -45, venc: -15, status: 'pago', pagoEm: -14 },
+  /* Fichas (uma por venda). Formato compacto, convertido no init:
+     [código, clienteId, dia da venda (offset a partir de hoje), pagamentos, extras]
+     pagamento: [dia, valor, parcela, forma, hora?]  ·  extras: { valor, vendedorId, hora, por } */
+  fichas: [
+    ['0101', 1, -88, [[-58, 380, 1, 'PIX'], [-28, 380, 2, 'PIX']]],
+    ['0102', 3, -86, [[-57, 380, 1, 'Dinheiro'], [-27, 380, 2, 'Dinheiro']]],
+    ['0103', 4, -84, [[-55, 300, 1, 'Dinheiro'], [-24, 460, 2, 'Dinheiro']]],
+    ['0104', 13, -82, [[-52, 760, 1, 'PIX']]],
+    ['0105', 7, -80, [[-50, 380, 1, 'PIX'], [-21, 300, 2, 'PIX']]],
+    ['0106', 9, -78, [[-49, 380, 1, 'Dinheiro'], [-18, 380, 2, 'Dinheiro']]],
+    ['0107', 2, -75, [[-45, 380, 1, 'PIX'], [-15, 380, 2, 'PIX']]],
+    ['0108', 6, -72, [[-41, 300, 1, 'Dinheiro']]],
+    ['0109', 18, -70, []],
+    ['0110', 15, -68, [[-38, 450, 1, 'PIX'], [-8, 310, 2, 'PIX']]],
+    ['0111', 17, -66, [[-36, 380, 1, 'Cartão'], [-6, 380, 2, 'Cartão']]],
+    ['0112', 11, -64, [[-34, 380, 1, 'Dinheiro']]],
+    ['0113', 20, -62, [[-31, 380, 1, 'Dinheiro'], [-2, 380, 2, 'Dinheiro']]],
+    ['0114', 8, -60, [[-30, 380, 1, 'PIX']]],
+    ['0115', 5, -58, [[-28, 380, 1, 'PIX']]],
+    ['0116', 21, -55, [[-25, 200, 1, 'Dinheiro']]],
+    ['0117', 12, -52, [[-22, 380, 1, 'PIX']]],
+    ['0118', 22, -50, []],
+    ['0119', 24, -47, [[-17, 500, 1, 'PIX']]],
+    ['0120', 1, -45, [[-15, 380, 1, 'PIX']]],
+    ['0121', 19, -42, [[-12, 380, 1, 'Dinheiro']]],
+    ['0122', 23, -40, [[-10, 350, 1, 'PIX']], { valor: 700 }],
+    ['0123', 14, -37, []],
+    ['0124', 13, -35, [[-5, 380, 1, 'PIX']]],
+    ['0125', 3, -31, [[0, 380, 1, 'PIX', '09:15']]],
+    ['0126', 2, -29, [[0, 300, 1, 'Dinheiro', '10:05']]],
+    ['0127', 9, -25, []],
+    ['0128', 4, -21, []],
+    ['0129', 17, -17, []],
+    ['0130', 7, -14, []],
+    ['0131', 15, -10, []],
+    ['0132', 6, -7, [], { vendedorId: 3 }],
+    ['0133', 11, -3, []],
+    ['0134', 20, -1, []],
+    ['0135', 5, 0, [], { hora: '09:40' }],
+    ['0136', 21, 0, [], { hora: '10:12', por: 'Stefany' }],
+    // fichas mais antigas das cidades menores (no fim da lista para não mudar os ids das outras)
+    ['0097', 25, -110, [[-80, 380, 1, 'PIX'], [-50, 380, 2, 'PIX']]],
+    ['0098', 27, -104, [[-74, 380, 1, 'Dinheiro'], [-45, 380, 2, 'Dinheiro']]],
+    ['0099', 26, -98, [[-68, 380, 1, 'Dinheiro']]],
+    ['0100', 27, -92, [[-62, 380, 1, 'PIX'], [-31, 200, 2, 'PIX']]],
   ],
 
   caixa: {
-    aberto: true, abertura: '08:00', data: null, operador: 'Andre', saldoInicial: 200,
+    aberto: true, abertura: '08:00', data: null, operador: 'Bruno', saldoInicial: 200,
     movs: [
-      { hora: '10:30', desc: 'Pagamento de frete — fornecedor', tipo: 'saida', valor: 100, resp: 'Andre', forma: 'Dinheiro' },
-      { hora: '09:05', desc: 'Compra de sacolas e fitas', tipo: 'saida', valor: 80, resp: 'Juliana', forma: 'Dinheiro' },
+      { hora: '10:30', desc: 'Combustível — rota de cobrança', tipo: 'saida', valor: 100, resp: 'Bruno', forma: 'Dinheiro' },
+      { hora: '09:05', desc: 'Compra de sacolas e fitas', tipo: 'saida', valor: 80, resp: 'Stefany', forma: 'Dinheiro' },
     ],
   },
 
@@ -130,50 +132,55 @@ const DB = {
     { id: 18, item: 'Sacola reforçada', cat: 'Embalagens', un: 'un', qtd: 380, min: 200, custo: 0.45 },
   ],
 
-  equipe: [
-    { id: 1, nome: 'Andre Martins', cargo: 'Administrador', email: 'andre@bwcestabasica.com.br', tel: '(35) 99999-0001', vendas: 0, status: 'on' },
-    { id: 2, nome: 'Juliana Prado', cargo: 'Caixa / Vendas', email: 'juliana@bwcestabasica.com.br', tel: '(35) 99999-0002', vendas: 0, status: 'on' },
-    { id: 3, nome: 'Roberto Lima', cargo: 'Montagem de cestas', email: 'roberto@bwcestabasica.com.br', tel: '(35) 99999-0003', vendas: 0, status: 'on', tarefas: 14 },
-    { id: 4, nome: 'Fabiana Dias', cargo: 'Entregas', email: 'fabiana@bwcestabasica.com.br', tel: '(35) 99999-0004', vendas: 0, status: 'away', tarefas: 6 },
-    { id: 5, nome: 'Lucas Moreira', cargo: 'Estoque', email: 'lucas@bwcestabasica.com.br', tel: '(35) 99999-0005', vendas: 0, status: 'off', tarefas: 3 },
-  ],
-
   historico: [
-    { dia: 0, hora: '10:30', user: 'Andre', tipo: 'caixa', acao: 'Registrou saída de R$ 100,00 — Pagamento de frete' },
-    { dia: 0, hora: '10:24', user: 'Andre', tipo: 'venda', acao: 'Registrou a venda #10261 para Maria Silva' },
-    { dia: 0, hora: '10:22', user: 'Juliana', tipo: 'venda', acao: 'Registrou a venda #10260 para João Oliveira' },
-    { dia: 0, hora: '10:05', user: 'Roberto', tipo: 'pedido', acao: 'Moveu o pedido #2460 para Em Montagem' },
-    { dia: 0, hora: '09:51', user: 'Juliana', tipo: 'cobranca', acao: 'Gerou cobrança de R$ 69,90 para Carlos Pereira (fiado)' },
-    { dia: 0, hora: '09:40', user: 'Lucas', tipo: 'estoque', acao: 'Entrada de 60 un de Sardinha em lata' },
-    { dia: 0, hora: '09:05', user: 'Juliana', tipo: 'caixa', acao: 'Registrou saída de R$ 80,00 — Compra de sacolas' },
-    { dia: 0, hora: '08:20', user: 'Andre', tipo: 'cliente', acao: 'Atualizou o cadastro de Beatriz Mendes' },
-    { dia: 0, hora: '08:00', user: 'Andre', tipo: 'caixa', acao: 'Abriu o caixa com fundo de troco de R$ 200,00' },
-    { dia: -1, hora: '18:12', user: 'Andre', tipo: 'caixa', acao: 'Fechou o caixa — saldo final R$ 1.465,20' },
-    { dia: -1, hora: '17:40', user: 'Fabiana', tipo: 'pedido', acao: 'Finalizou a entrega do pedido #2453' },
-    { dia: -1, hora: '16:05', user: 'Lucas', tipo: 'estoque', acao: 'Ajuste de inventário: Papel Higiênico (-2 fd)' },
-    { dia: -1, hora: '14:30', user: 'Juliana', tipo: 'cliente', acao: 'Cadastrou o cliente Rafael Martins' },
-    { dia: -1, hora: '11:02', user: 'Andre', tipo: 'sistema', acao: 'Alterou o preço da Cesta Básica G para R$ 179,90' },
+    { dia: 0, hora: '10:30', user: 'Bruno', tipo: 'caixa', acao: 'Registrou saída de R$ 100,00 — Combustível da rota de cobrança' },
+    { dia: 0, hora: '10:12', user: 'Stefany', tipo: 'venda', acao: 'Lançou a venda da ficha 0136 para Sebastião Moreira (R$ 760,00)' },
+    { dia: 0, hora: '10:05', user: 'Bruno', tipo: 'pagamento', acao: 'Recebeu R$ 300,00 de João Oliveira — ficha 0126, 1ª parcela (Dinheiro)' },
+    { dia: 0, hora: '09:40', user: 'Bruno', tipo: 'venda', acao: 'Lançou a venda da ficha 0135 para Fernanda Lima (R$ 760,00)' },
+    { dia: 0, hora: '09:15', user: 'Bruno', tipo: 'pagamento', acao: 'Recebeu R$ 380,00 de Ana Souza — ficha 0125, 1ª parcela (PIX)' },
+    { dia: 0, hora: '09:05', user: 'Stefany', tipo: 'caixa', acao: 'Registrou saída de R$ 80,00 — Compra de sacolas' },
+    { dia: 0, hora: '08:20', user: 'Bruno', tipo: 'cliente', acao: 'Atualizou o cadastro de Beatriz Mendes' },
+    { dia: 0, hora: '08:00', user: 'Bruno', tipo: 'caixa', acao: 'Abriu o caixa com fundo de troco de R$ 200,00' },
+    { dia: -1, hora: '18:12', user: 'Bruno', tipo: 'caixa', acao: 'Fechou o caixa — saldo final R$ 1.465,20' },
+    { dia: -1, hora: '16:40', user: 'Stefany', tipo: 'venda', acao: 'Lançou a venda da ficha 0134 para Rosa Aparecida Lopes (R$ 760,00)' },
+    { dia: -1, hora: '16:05', user: 'Stefany', tipo: 'estoque', acao: 'Ajuste de inventário: Papel Higiênico (-2 fd)' },
+    { dia: -1, hora: '14:30', user: 'Stefany', tipo: 'cliente', acao: 'Cadastrou o cliente Helena Batista' },
+    { dia: -1, hora: '11:02', user: 'Bruno', tipo: 'sistema', acao: 'Alterou o valor da cesta para R$ 760,00 (2× R$ 380,00)' },
   ],
 
-  notificacoes: [
-    { icon: 'alert', titulo: '3 cobranças vencidas', texto: 'Total de R$ 959,20 em atraso', lida: false, go: 'cobrancas' },
-    { icon: 'warehouse', titulo: 'Estoque baixo', texto: 'Óleo de Soja, Macarrão e mais 2 itens', lida: false, go: 'estoque' },
-    { icon: 'clipboard', titulo: 'Novo pedido #2463', texto: 'Juliana Costa · Entrega', lida: true, go: 'pedidos' },
-  ],
+  notificacoes: [], // montadas no início do app a partir das fichas
 };
 
 /* ---------- Derivações iniciais ---------- */
 (function initDB() {
-  const prod = id => DB.produtos.find(p => p.id === id);
-  DB.vendas.forEach(v => { v.total = +v.itens.reduce((a, i) => a + prod(i.p).preco * i.q, 0).toFixed(2); });
-  DB.cobrancas.forEach(c => {
-    c.emissao = isoDay(c.emissao); c.venc = isoDay(c.venc);
-    if (c.pagoEm !== undefined) c.pagoEm = isoDay(c.pagoEm);
+  const e = DB.empresa;
+  const prazos = e.prazos;
+  DB.clientes.forEach(c => { c.desde = isoDay(c.desde); });
+  let pagId = 1;
+  DB.fichas = DB.fichas.map(([codigo, clienteId, dia, pags, x = {}], i) => {
+    const cli = DB.clientes.find(c => c.id === clienteId);
+    const valor = x.valor || e.valorCesta;
+    const parte = +(valor / e.parcelas).toFixed(2);
+    return {
+      id: i + 1, codigo, clienteId, vendedorId: x.vendedorId || cli.vendedorId,
+      data: isoDay(dia), hora: x.hora || '', valor, obs: '',
+      por: x.por || (i % 3 === 0 ? 'Stefany' : 'Bruno'),
+      parcelas: Array.from({ length: e.parcelas }, (_, k) => ({
+        n: k + 1,
+        valor: k === e.parcelas - 1 ? +(valor - parte * (e.parcelas - 1)).toFixed(2) : parte,
+        venc: isoDay(dia + (prazos[k] ?? 30 * (k + 1))),
+      })),
+      pagamentos: pags.map(([d, v, parcela, forma, hora]) => ({
+        id: pagId++, data: isoDay(d), hora: hora || '', valor: v, parcela, forma, por: d === 0 ? 'Bruno' : (pagId % 2 ? 'Stefany' : 'Bruno'),
+        noCaixa: d === 0, // os de hoje entraram no caixa aberto
+      })),
+    };
   });
   DB.caixa.data = isoDay(0);
-  // Toda venda não-fiado entra no caixa como movimento
-  DB.vendas.filter(v => v.pag !== 'Fiado').forEach(v => {
-    DB.caixa.movs.push({ hora: v.hora, desc: `Venda #${v.id}`, tipo: 'entrada', valor: v.total, resp: v.resp, forma: v.pag });
-  });
+  // Pagamentos recebidos hoje entram no caixa
+  DB.fichas.forEach(f => f.pagamentos.filter(p => p.data === DB.caixa.data).forEach(p => {
+    const cli = DB.clientes.find(c => c.id === f.clienteId);
+    DB.caixa.movs.push({ hora: p.hora || '09:00', desc: `Pagamento ficha ${f.codigo} — ${p.parcela}ª parcela · ${cli.nome}`, tipo: 'entrada', valor: p.valor, resp: p.por, forma: p.forma });
+  }));
   DB.caixa.movs.sort((a, b) => b.hora.localeCompare(a.hora));
 })();

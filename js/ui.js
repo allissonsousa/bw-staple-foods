@@ -45,6 +45,7 @@ const ICONS = {
   arrowUpCircle: '<circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/>',
   chevronLeft: '<path d="m15 18-6-6 6-6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
   download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
   upload: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 21h14"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
@@ -103,8 +104,10 @@ const isoDay = (offset = 0) => { const d = new Date(); d.setDate(d.getDate() + o
 const fmtDate = iso => { if (!iso) return '—'; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
 const fmtShort = iso => { if (!iso) return '—'; const [, m, d] = iso.split('-'); return `${d}/${m}`; };
 const parseMoney = s => { const v = parseFloat(String(s).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isNaN(v) ? 0 : v; };
-const longDate = () => new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-const shortDate = () => new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+/* Só a primeira letra maiúscula: "Sábado, 12 de dezembro de 2026" (o CSS capitalize deixaria "De"). */
+const firstUp = s => s.charAt(0).toUpperCase() + s.slice(1);
+const longDate = () => firstUp(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }));
+const shortDate = () => firstUp(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }));
 
 function maskPhone(v) {
   const d = v.replace(/\D/g, '').slice(0, 11);
@@ -116,9 +119,14 @@ function maskCPF(v) {
   const d = v.replace(/\D/g, '').slice(0, 11);
   return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
 }
+function maskCEP(v) {
+  const d = String(v).replace(/\D/g, '').slice(0, 8);
+  return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+}
 document.addEventListener('input', e => {
   if (e.target.matches('[data-mask="phone"]')) e.target.value = maskPhone(e.target.value);
   if (e.target.matches('[data-mask="cpf"]')) e.target.value = maskCPF(e.target.value);
+  if (e.target.matches('[data-mask="cep"]')) e.target.value = maskCEP(e.target.value);
 });
 
 /* ---------- Toast ---------- */
@@ -155,8 +163,10 @@ function openModal({ title = '', subtitle = '', body = '', footer = '', size = '
   bd.addEventListener('mousedown', e => { if (e.target === bd) closeModal(); });
   bd.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
   document.body.appendChild(bd);
+  if (typeof enhanceFields === 'function') enhanceFields(bd); // listas e calendário com o visual do sistema (campos.js)
   modalOnClose = onClose || null;
-  const first = bd.querySelector('.modal-body input:not([type=hidden]):not([hidden]), .modal-body select, .modal-body textarea');
+  // o select/date original fica escondido: o foco vai para o campo visível
+  const first = bd.querySelector('.modal-body :is(input, select, textarea, .pick-btn, .ms-btn):not([type=hidden]):not([hidden]):not([tabindex="-1"])');
   setTimeout(() => (first || bd.querySelector('.modal-foot .btn-primary') || bd.querySelector('[data-close]'))?.focus(), 30);
   onOpen?.(bd);
   return bd;
@@ -164,37 +174,13 @@ function openModal({ title = '', subtitle = '', body = '', footer = '', size = '
 function closeModal(silent) {
   const bd = $('.modal-backdrop');
   if (!bd) return;
+  if (typeof fecharPainel === 'function') fecharPainel();
   bd.remove();
   document.body.classList.remove('print-receipt');
   if (!silent && modalOnClose) modalOnClose();
   modalOnClose = null;
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-/* Lê um arquivo de imagem e devolve um data URL JPEG com no máximo `max` px no maior lado */
-function resizeImage(file, max = 800) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = reject;
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = reject;
-      img.onload = () => {
-        const k = Math.min(1, max / Math.max(img.width, img.height));
-        const c = document.createElement('canvas');
-        c.width = Math.round(img.width * k);
-        c.height = Math.round(img.height * k);
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL('image/jpeg', 0.85));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
 
 /* Lê os campos [name] de um container e devolve um objeto */
 function formData(root) {
@@ -209,7 +195,7 @@ function validate(root, names) {
     const el = $(`[name="${n}"]`, root);
     const bad = !el.value.trim();
     el.classList.toggle('invalid', bad);
-    if (bad && ok) { el.focus(); ok = false; }
+    if (bad && ok) { (el._ui || el).focus(); ok = false; } // _ui: parte visível de uma lista ou data (campos.js)
   });
   return ok;
 }
